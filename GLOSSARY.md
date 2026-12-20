@@ -1,0 +1,78 @@
+# Glossary
+
+- **Active memory:** A memory in current use whose validation status determines how much trust it warrants.
+- **Activity history:** A searchable record of significant actions taken by agents and developers.
+- **Agent:** An AI assistant that performs software engineering work on a developer's behalf and retains its identity across sessions.
+- **Archived memory:** A memory retained for historical reference.
+- **Automated verification:** Confirmation through an automated check that the available evidence supports a memory's specific claim.
+- **Backup:** A saved copy of Lattice data intended for recovery.
+- **Benchmark savings:** The measured difference in token use for comparable tasks performed with and without Lattice.
+- **Branch-specific knowledge:** Project knowledge whose applicability depends on the Git branch in use.
+- **Checkpoint:** A progress record saved during a task to support recovery after an interruption.
+- **Code reference:** A pointer to a file, symbol, or region of source code relevant to a task.
+- **Conflicted memory:** A memory contradicted by credible evidence or another credible record.
+- **Constraint:** A requirement that limits acceptable choices.
+- **Context:** Information selected to help an agent with its current task.
+- **Context assembly:** Selection of relevant information from multiple sources in response to a task description.
+- **Convention:** An agreed practice for recurring work.
+- **Coordination message:** A communication about ongoing work addressed to a project, task, or session.
+- **Decision:** A recorded choice and the reasoning behind it.
+- **Developer authorization:** Permission given by the developer for an action or scope of access.
+- **Developer confirmation:** A developer's recorded judgment that a memory is accurate.
+- **Duplicate task:** A task that would repeat work already covered by another task.
+- **Estimated tokens avoided:** The difference between the size of a reference set of relevant full files and the context returned, measured in tokens.
+- **Fact:** A claim about an observable property or behavior.
+- **File overlap:** A situation in which multiple agents intend to modify the same file.
+- **Global knowledge:** Knowledge explicitly shared for reuse across a developer's projects.
+- **Handoff:** A structured account of completed work, remaining work, relevant files, blockers, and findings that lets another session continue a task.
+- **Imported knowledge:** Knowledge brought into Lattice from an external record.
+- **Incremental retrieval:** A request for relevant information that is new or has changed since earlier deliveries in the same session.
+- **Index health:** The extent to which indexed information is current, complete, and free of known indexing errors.
+- **Indexed code:** Information derived from a project's source files to help agents locate and understand code.
+- **Inferred relationship:** A connection between code elements suggested by available evidence but not confirmed.
+- **Issue:** A recorded problem affecting a project.
+- **Knowledge export:** A human-readable selection of knowledge prepared for sharing or reuse.
+- **Memory:** A persistent record of knowledge intended for reuse across agent sessions.
+- **Memory category:** The kind of knowledge a memory expresses, independent of its validation and lifecycle statuses.
+- **Memory lifecycle:** Whether a memory is active, superseded, or archived, independently of the evidence supporting it.
+- **Memory revision:** A version of a memory preserved with its author and time of change.
+- **Memory validation:** Assessment of the evidence for a memory's claim as unverified, verified, stale, or conflicted.
+- **Parent task:** A task whose scope includes the work of one or more subtasks.
+- **Permanent purge:** Removal of a record and its associated history and derived data from the stores covered by the operation.
+- **Portable project:** A project whose local Lattice data can travel with its directory.
+- **Preference:** A developer's favored approach when more than one choice is acceptable.
+- **Procedure:** A repeatable sequence of steps for accomplishing a goal.
+- **Progressive retrieval:** Exploration that begins with compact results and lets the agent request more detail about selected items.
+- **Project:** A registered directory or an explicitly grouped workspace spanning multiple directories or repositories, with its own knowledge and tasks.
+- **Project knowledge:** Knowledge specific to one project and isolated from other projects by default.
+- **Project registration:** Adding a project to the developer's catalog so Lattice can recognize its directories.
+- **Project registry:** The developer's catalog of registered projects and their locations.
+- **Project relinking:** Reconnecting an existing project's identity and knowledge to a confirmed directory location.
+- **Provenance:** The origin and supporting evidence of an item of knowledge, including authorship and timestamps for a memory.
+- **Related tasks:** Tasks with a meaningful connection that need not depend on one another.
+- **Retention period:** The length of time a class of records is kept.
+- **Revalidation:** A fresh assessment of whether current evidence still supports a memory.
+- **Reversible deletion:** Removal from active use that leaves the deleted data available for restoration.
+- **Revision conflict:** An attempt to save an edit based on a revision that another edit has already replaced.
+- **Session:** A distinct instance of an agent's activity, identifiable separately from other instances of the same agent.
+- **Session access:** The set of projects and shared knowledge a developer authorizes a session to use.
+- **Session briefing:** A compact account of a project's current state and relevant ongoing work at the start of a session.
+- **Session context:** Temporary information relevant to an agent's current working session.
+- **Solution:** A documented way to resolve an issue.
+- **Stale memory:** A memory whose supporting evidence may have changed and needs revalidation.
+- **Structural indexing:** Identifying named code elements and their relationships so they can be located and explored.
+- **Subtask:** A task that covers part of a parent task's scope.
+- **Summary:** A condensed account of work or findings with lasting value.
+- **Superseded memory:** A memory that a newer record has replaced.
+- **Symbol:** A named element of source code, such as a function, type, or variable.
+- **Tag:** A custom label that supplements a memory's category.
+- **Task:** A unit of work that an agent can take responsibility for, report progress on, and hand off.
+- **Task attempt:** An individual effort to carry out a task, with an outcome distinct from the task's overall status.
+- **Task claim:** Exclusive, renewable ownership of a task by one session until the claim expires, is released, or is revoked.
+- **Task dependency:** A prerequisite relationship in which one task needs an outcome from another to proceed.
+- **Text indexing:** Making file contents searchable by words and phrases independently of programming language.
+- **Token budget:** The requested token limit for the complete context response, including provenance and metadata.
+- **Token estimate:** An approximate token count used when an exact count for the requested model is unavailable.
+- **Unverified memory:** A memory that lacks sufficient confirmation.
+- **Verified memory:** A memory supported by current evidence.
+- **Working tree:** The files in a local checkout as they currently exist, including uncommitted changes. A linked Git worktree is a separate checkout of the same repository.

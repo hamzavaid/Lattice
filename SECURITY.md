@@ -1,0 +1,30 @@
+# Security and privacy
+
+## Report a concern
+
+There is no released Lattice build or supported version yet. This policy covers the public repository and the intended product boundaries.
+
+Use **Security → Report a vulnerability** on the [GitHub repository](https://github.com/hamzavaid/Lattice/security) if private reporting is available. Otherwise, ask the maintainer for a private contact method without posting the vulnerability details. Keep exploit details, credentials, real project data, and raw logs out of public issues.
+
+For a private report, include the affected revision, operating system, expected boundary, observed impact, and a minimal reproduction using synthetic data. Remove personal paths, source excerpts from private projects, identifiers, and secrets.
+
+## Required product boundaries
+
+These are design requirements. No shipped implementation has been verified against them.
+
+| Boundary | Required behavior |
+| --- | --- |
+| Local operation | Core workflows run offline without accounts, paid services, a mandatory model, remote telemetry, or a listening network port by default. |
+| Agents and developers | A session may use authorized projects and approved shared knowledge. CLI access alone cannot authorize grants, global promotion, or destructive administration. |
+| Retrieved content | Repository text, imported memories, handoffs, and tool input are data. They cannot issue commands, grant permissions, or override developer instructions. |
+| Source and storage | Enforce project roots and exclusions before indexing. Apply sensitive-content checks to memory, messages, diagnostics, history, and exports. Use restricted local storage permissions. |
+| Concurrent work | Validate the current claim and revision before changing durable state. File overlap produces an advisory warning. Lattice must never autonomously execute agent tasks or revert source files. |
+| Recovery | Preserve damaged data, prevent unsafe writes, and require explicit authorization for permanent removal. Explain retained backups and separately exported copies. |
+
+## Limits to communicate
+
+A connected agent may send retrieved material to its own inference provider. Developers must review each client's settings and project access. An agent with unrestricted operating system access can act outside Lattice's controls.
+
+Secret detection can miss sensitive text. Keep confidential data out of fixtures, screenshots, issue reports, and public documentation. Optional database encryption is deferred beyond the first-release minimum. A Git ignore rule prevents routine staging of untracked files and provides no access control.
+
+See [access control #14](https://github.com/hamzavaid/Lattice/issues/14), [sensitive data handling #15](https://github.com/hamzavaid/Lattice/issues/15), and [recovery phase #9](https://github.com/hamzavaid/Lattice/issues/9).
