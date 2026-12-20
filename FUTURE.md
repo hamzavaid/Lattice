@@ -2,7 +2,7 @@
 
 The first official release should support an individual developer using multiple agents on one machine. Its central test is whether a second session can continue an investigation accurately after the first stops.
 
-**Current stage: foundation development.** The [GitHub release tracker](https://github.com/hamzavaid/Lattice/issues/1) owns the issue hierarchy, dependencies, and completion evidence. Follow each ticket's blockers to see which work can proceed independently.
+**Current stage: local memory development.** The [GitHub release tracker](https://github.com/hamzavaid/Lattice/issues/1) owns the issue hierarchy, dependencies, and completion evidence. Follow each ticket's blockers to see which work can proceed independently.
 
 | Phase | Intended outcome |
 | --- | --- |

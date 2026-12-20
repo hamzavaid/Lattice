@@ -59,7 +59,7 @@ struct RootInput {
 
 pub(crate) struct Registry {
     pub(crate) store: Store,
-    data_root: PathBuf,
+    pub(crate) data_root: PathBuf,
 }
 
 impl Registry {
@@ -116,7 +116,7 @@ impl Registry {
                     } else if overlaps(&input.path, &record.checkout.root) || input.identity == record.identity {
                         domain_error = Some(ProjectError::Ambiguous);
                         return Err(rusqlite::Error::InvalidQuery);
-                    } else if input.git_common.is_some() && input.git_common == record.git_common {
+                    } else if same_checkout_group(input, record) {
                         projects.insert(record.checkout.project_id.clone());
                     }
                 }
@@ -225,7 +225,7 @@ impl Registry {
                 domain_error = Some(ProjectError::NotFound);
                 return Err(rusqlite::Error::InvalidQuery);
             };
-            if old.checkout.root.exists() || records.iter().filter(|record| record.checkout.checkout_id != checkout).any(|record| overlaps(&input.path, &record.checkout.root) || input.identity == record.identity || (input.git_common.is_some() && input.git_common == record.git_common && record.checkout.project_id != project)) {
+            if old.checkout.root.exists() || records.iter().filter(|record| record.checkout.checkout_id != checkout).any(|record| overlaps(&input.path, &record.checkout.root) || input.identity == record.identity || (same_checkout_group(&input, record) && record.checkout.project_id != project)) {
                 domain_error = Some(ProjectError::Ambiguous);
                 return Err(rusqlite::Error::InvalidQuery);
             }
@@ -266,6 +266,15 @@ fn overlaps(a: &Path, b: &Path) -> bool {
     a.starts_with(b) || b.starts_with(a)
 }
 
+fn same_checkout_group(input: &RootInput, record: &RootRecord) -> bool {
+    // Older profiles recorded the common Git directory for nested roots too.
+    // Require a live matching checkout root before extending any existing group.
+    input.git_common.is_some()
+        && input.git_common == record.git_common
+        && identity(&record.checkout.root).ok().as_ref() == Some(&record.identity)
+        && git_metadata(&record.checkout.root).is_ok_and(|(common, _)| common == input.git_common)
+}
+
 fn root_input(path: &Path) -> Result<RootInput, ProjectError> {
     let path = fs::canonicalize(path).map_err(|_| ProjectError::InvalidPath)?;
     if !path.is_dir() || path.to_str().is_none() {
@@ -298,10 +307,18 @@ fn git_metadata(path: &Path) -> Result<(Option<String>, Option<String>), Project
     let common = fs::canonicalize(common).map_err(|_| ProjectError::Git)?;
     let branch = git(path, &["symbolic-ref", "--quiet", "--short", "HEAD"])?
         .map(|branch| crate::privacy::safe_text(&branch).unwrap_or_else(|_| "[redacted]".into()));
-    Ok((Some(identity(&common)?), branch))
+    // Nested project roots retain their live branch but don't inherit checkout identity.
+    let top =
+        git(path, &["rev-parse", "--show-toplevel"])?.and_then(|root| fs::canonicalize(root).ok());
+    let git_common = if top.as_deref() == Some(path) {
+        Some(identity(&common)?)
+    } else {
+        None
+    };
+    Ok((git_common, branch))
 }
 
-fn git(path: &Path, arguments: &[&str]) -> Result<Option<String>, ProjectError> {
+pub(crate) fn git(path: &Path, arguments: &[&str]) -> Result<Option<String>, ProjectError> {
     let mut command = Command::new("git");
     for (key, _) in std::env::vars_os() {
         if key.to_string_lossy().starts_with("GIT_") {

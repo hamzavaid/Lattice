@@ -20,6 +20,25 @@ Final local results on Windows were 10 passing contract tests, no failures, and 
 
 The local socket observation sampled short-lived Windows processes and found no listeners. The `status` request path has no network calls. Actual disk-full behavior and installer, upgrade and full offline isolation are not locally verified. The Unix-only symlink fixture is exercised by Linux/macOS CI.
 
+## Phase 2 local verification
+
+The Phase 2 working tree was verified on Windows with the pinned toolchain. Tests use disposable SQLite profiles, local Git fixtures and synthetic credentials. The Phase 1 regression gate was established against the unchanged foundation before memory implementation.
+
+| Slice | Focused command | Baseline result | Final local result |
+| --- | --- | --- | --- |
+| Prerequisites [#13](https://github.com/hamzavaid/Lattice/issues/13), [#14](https://github.com/hamzavaid/Lattice/issues/14), [#15](https://github.com/hamzavaid/Lattice/issues/15) | `cargo test --workspace --locked --test phase_2_1` | Exit 1. Sibling registration expanded the existing session grant, quoted JSON credentials passed screening, and a harmless Rust identifier was rejected. Genuine linked worktrees passed. | Exit 0. All four prerequisite tests passed. |
+| [#16](https://github.com/hamzavaid/Lattice/issues/16) | `cargo test --workspace --locked --test phase_2_1` | Exit 1 for the new focused memory test due to missing API symbols. No behavioral RED was established for the new feature. | 8 passed, including the prerequisite regressions, all categories, Unicode tags, evidence, branch filtering after restart, v1 store migration, unknown version-zero preservation, concurrent initialization and legacy nested-root metadata. |
+| [#17](https://github.com/hamzavaid/Lattice/issues/17) | `cargo test --workspace --locked --test phase_2_2` | Exit 1 due to missing revision API symbols. | 1 passed. Two concurrent editors produce one successful write and one recoverable conflict. Reconciliation and restoration preserve all revisions and authors. |
+| [#18](https://github.com/hamzavaid/Lattice/issues/18) | `cargo test --workspace --locked --test phase_2_3` | Exit 1 due to missing validation API symbols. | 1 passed. Source availability does not verify a behavioral claim. Developer confirmation, staleness, linked conflicts, independent lifecycle and historical restoration are covered. |
+| [#19](https://github.com/hamzavaid/Lattice/issues/19) | `cargo test --workspace --locked --test phase_2_4` | Exit 1 due to missing sharing API symbols. | 2 passed. Review is revision-specific, pending and rejected proposals remain private, project conventions take precedence, and portable transfer rejects unsafe or malformed input and reports duplicate imports. |
+| Public CLI | `cargo test --locked -p lattice --test phase_2_memory` | Exit 1 at the unsupported memory command. | 1 passed using independent CLI invocations, including the structured conflict response, developer approval, denied import and replay. |
+
+The final workspace gates completed with exit 0 for `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` (23 tests passed), `cargo build --workspace --release --locked` and `cargo test --release --locked -p lattice --test phase_2_memory` (1 passed). The Git whitespace and ignore checks passed.
+
+Interface verification covers project and global store migration and scope, JSON requests and replies, expected revisions, distinct validation and lifecycle fields, reviewed promotion snapshots, and versioned portable transfer. The additional migration fixture preserves existing store metadata and verifies that project and global databases receive their own schemas. A separate release CLI exercise passed with project isolation, credential screening, evidence and stale checks, conflict, archive, restore, developer review, denied promotion and import, duplicate import, shared-copy revocation and history across processes.
+
+Linux and macOS Phase 2 verification, actual process-kill and disk-full recovery, alternate profile filesystems and the full release acceptance matrix have not been run. Previously grouped Phase 1 registrations require developer review because the old registry cannot identify intentional multi-root groupings. The CLI uses explicit checks, while automatic background revalidation remains planned.
+
 ## Acceptance scenarios
 
 The [release checklist](https://github.com/hamzavaid/Lattice/issues/10) requires all ten scenarios. Use Lattice's own repository and independent fixtures with known answers. Keep real client evidence separate from simulated protocol checks.

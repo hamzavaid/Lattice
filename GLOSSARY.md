@@ -21,6 +21,7 @@
 - **Developer confirmation:** A developer's recorded judgment that a memory is accurate.
 - **Duplicate task:** A task that would repeat work already covered by another task.
 - **Estimated tokens avoided:** The difference between the size of a reference set of relevant full files and the context returned, measured in tokens.
+- **Evidence check:** An observation of source availability, content fingerprints and referenced Git revision. A change can trigger review of a claim. Behavioral verification requires evidence of the claimed behavior.
 - **Fact:** A claim about an observable property or behavior.
 - **File overlap:** A situation in which multiple agents intend to modify the same file.
 - **Global knowledge:** Knowledge explicitly shared for reuse across a developer's projects.
@@ -39,6 +40,7 @@
 - **Memory validation:** Assessment of the evidence for a memory's claim as unverified, verified, stale, or conflicted.
 - **Parent task:** A task whose scope includes the work of one or more subtasks.
 - **Permanent purge:** Removal of a record and its associated history and derived data from the stores covered by the operation.
+- **Personal memory:** A memory explicitly marked as personal and omitted from ordinary portable exports and global promotion.
 - **Portable project:** A project whose local Lattice data can travel with its directory.
 - **Preference:** A developer's favored approach when more than one choice is acceptable.
 - **Procedure:** A repeatable sequence of steps for accomplishing a goal.
@@ -48,6 +50,7 @@
 - **Project registration:** Adding a project to the developer's catalog so Lattice can recognize its directories.
 - **Project registry:** The developer's catalog of registered projects and their locations.
 - **Project relinking:** Reconnecting an existing project's identity and knowledge to a confirmed directory location.
+- **Promotion proposal:** A request to share a specific project memory revision globally, subject to developer review and approval.
 - **Provenance:** The origin and supporting evidence of an item of knowledge, including authorship and timestamps for a memory.
 - **Related tasks:** Tasks with a meaningful connection that need not depend on one another.
 - **Retention period:** The length of time a class of records is kept.

@@ -7,8 +7,9 @@ use std::{
 };
 use thiserror::Error;
 
-const VERSION: i64 = 1;
+const GLOBAL_VERSION: i64 = 2;
 const REGISTRY_VERSION: i64 = 3;
+const PROJECT_VERSION: i64 = 3;
 
 #[derive(Debug, Clone)]
 pub enum StoreKind {
@@ -99,72 +100,23 @@ impl Store {
         let path = Self::database_path(root, &kind)?;
         let directory = path.parent().ok_or(StoreError::Disk)?;
         private_directory(directory)?;
-        let new = match fs::symlink_metadata(&path) {
-            Ok(metadata) => {
-                if !metadata.is_file() || metadata.file_type().is_symlink() {
-                    return Err(StoreError::Permissions);
-                }
-                if metadata.permissions().readonly() {
-                    return Err(StoreError::ReadOnly);
-                }
-                check_private_file(&metadata)?;
-                false
-            }
+        match fs::symlink_metadata(&path) {
+            Ok(_) => {}
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                let mut options = fs::OpenOptions::new();
-                options.write(true).create_new(true);
-                #[cfg(unix)]
-                {
-                    use std::os::unix::fs::OpenOptionsExt;
-                    options.mode(0o600);
-                }
-                match options.open(&path) {
-                    Ok(_) => true,
-                    Err(error) if error.kind() == io::ErrorKind::AlreadyExists => false,
-                    Err(error) => return Err(error.into()),
-                }
+                initialize_new(&path, &kind)?;
             }
             Err(error) => return Err(error.into()),
-        };
-        let connection = Connection::open_with_flags(
-            &path,
-            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-        connection.busy_timeout(Duration::from_millis(250))?;
-        let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        let target = if matches!(kind, StoreKind::Registry) {
-            REGISTRY_VERSION
-        } else {
-            VERSION
-        };
-        if version == 0 && !new {
-            return Err(StoreError::Corrupt);
         }
-        if version < 0 || version > target {
-            return Err(StoreError::UnsupportedSchema(version));
+        let metadata = fs::symlink_metadata(&path)?;
+        if !metadata.is_file() || metadata.file_type().is_symlink() {
+            return Err(StoreError::Permissions);
         }
-        if version < target {
-            let transaction =
-                Transaction::new_unchecked(&connection, TransactionBehavior::Immediate)?;
-            let current: i64 =
-                transaction.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-            if current > target || current < 0 {
-                return Err(StoreError::UnsupportedSchema(current));
-            }
-            if current == 0 {
-                if !new {
-                    return Err(StoreError::Corrupt);
-                }
-                transaction.execute_batch(include_str!("../migrations/001_store.sql"))?;
-            }
-            if current < 2 && target == REGISTRY_VERSION {
-                transaction.execute_batch(include_str!("../migrations/002_registry.sql"))?;
-            }
-            if current < 3 && target == REGISTRY_VERSION {
-                transaction.execute_batch(include_str!("../migrations/003_access.sql"))?;
-            }
-            transaction.commit()?;
+        if metadata.permissions().readonly() {
+            return Err(StoreError::ReadOnly);
         }
+        check_private_file(&metadata)?;
+        let connection = connect(&path)?;
+        migrate(&connection, &kind, false)?;
         restrict_windows_path(&path, false)?;
         connection.pragma_update(None, "foreign_keys", true)?;
         Ok(Self { path, connection })
@@ -196,6 +148,99 @@ impl Store {
         transaction.commit()?;
         Ok(result)
     }
+}
+
+fn connect(path: &Path) -> Result<Connection, StoreError> {
+    let connection = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )?;
+    connection.busy_timeout(Duration::from_millis(250))?;
+    Ok(connection)
+}
+
+fn initialize_new(path: &Path, kind: &StoreKind) -> Result<(), StoreError> {
+    // Publish a complete database without replacing any existing file. An
+    // interrupted initializer can leave a private temporary file, but cannot
+    // leave a version-zero database at the final store path.
+    let temporary = path.with_file_name(format!(".initializing-{}.db", uuid::Uuid::new_v4()));
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    drop(options.open(&temporary)?);
+    let result: Result<(), StoreError> = (|| {
+        restrict_windows_path(&temporary, false)?;
+        let connection = connect(&temporary)?;
+        migrate(&connection, kind, true)?;
+        drop(connection);
+        match fs::hard_link(&temporary, path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+            Err(error) => Err(error.into()),
+        }
+    })();
+    let cleanup = fs::remove_file(&temporary);
+    result?;
+    cleanup?;
+    Ok(())
+}
+
+fn migrate(connection: &Connection, kind: &StoreKind, new: bool) -> Result<(), StoreError> {
+    let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+    let target = match kind {
+        StoreKind::Registry => REGISTRY_VERSION,
+        StoreKind::Project(_) => PROJECT_VERSION,
+        StoreKind::Global => GLOBAL_VERSION,
+    };
+    if version == 0 && !new {
+        return Err(StoreError::Corrupt);
+    }
+    if version < 0 || version > target {
+        return Err(StoreError::UnsupportedSchema(version));
+    }
+    if version < target {
+        let transaction = Transaction::new_unchecked(connection, TransactionBehavior::Immediate)?;
+        let current: i64 = transaction.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if current > target || current < 0 {
+            return Err(StoreError::UnsupportedSchema(current));
+        }
+        if current == 0 {
+            if !new {
+                return Err(StoreError::Corrupt);
+            }
+            transaction.execute_batch(include_str!("../migrations/001_store.sql"))?;
+        }
+        match kind {
+            StoreKind::Registry => {
+                if current < 2 {
+                    transaction.execute_batch(include_str!("../migrations/002_registry.sql"))?;
+                }
+                if current < 3 {
+                    transaction.execute_batch(include_str!("../migrations/003_access.sql"))?;
+                }
+            }
+            StoreKind::Project(_) => {
+                if current < 2 {
+                    transaction
+                        .execute_batch(include_str!("../migrations/002_project_memory.sql"))?;
+                }
+                if current < 3 {
+                    transaction
+                        .execute_batch(include_str!("../migrations/003_project_sharing.sql"))?;
+                }
+            }
+            StoreKind::Global if current < 2 => {
+                transaction.execute_batch(include_str!("../migrations/002_global_sharing.sql"))?
+            }
+            _ => {}
+        }
+        transaction.commit()?;
+    }
+    Ok(())
 }
 
 fn private_directory(path: &Path) -> Result<(), StoreError> {

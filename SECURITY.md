@@ -10,7 +10,7 @@ For a private report, include the affected revision, operating system, expected 
 
 ## Required product boundaries
 
-These are product requirements. The foundation implements local stores, scoped project operations and a common content-screening boundary. The full release scenarios remain outstanding.
+These are product requirements. The CLI and core implement local stores, scoped project operations, content screening, revision checks and approved memory sharing. The full release scenarios remain outstanding.
 
 | Boundary | Required behavior |
 | --- | --- |
@@ -30,5 +30,7 @@ Pass credentials to the CLI in `LATTICE_TOKEN` through a trusted process environ
 A connected agent may send retrieved material to its own inference provider. Developers must review each client's settings and project access. An agent with unrestricted operating system access can act outside Lattice's controls.
 
 Secret detection uses conservative patterns for private keys, common token formats and likely credential assignments. It can miss sensitive text or block harmless examples. Keep confidential data out of fixtures, screenshots, issue reports, and public documentation. Optional database encryption is deferred beyond the first-release minimum. A Git ignore rule prevents routine staging of untracked files and provides no access control. Developer overrides allow individually requested ignored text or normally excluded dependency/build paths; Git internals, private keys, portable store data, binary content and detected secrets remain excluded.
+
+Memory writes screen the draft fields before retaining them. Developer approval publishes an immutable reviewed revision in the global store. Revocation removes the shared copy from ordinary reads and retains approval and revocation metadata. Exported copies remain under the recipient's control. Personal records are excluded from default exports and promotion. Import checks the destination grant and treats all imported content and provenance as data claimed by the source. Imported records start Unverified.
 
 See [access control #14](https://github.com/hamzavaid/Lattice/issues/14), [sensitive data handling #15](https://github.com/hamzavaid/Lattice/issues/15), and [recovery phase #9](https://github.com/hamzavaid/Lattice/issues/9).

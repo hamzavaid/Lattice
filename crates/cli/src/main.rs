@@ -1,6 +1,8 @@
 use lattice_core::{access::Access, status, Config};
 use std::{env, path::PathBuf, process::ExitCode};
 
+mod memory;
+
 fn config() -> Result<Config, String> {
     let data_root = env::var_os("LATTICE_HOME")
         .map(PathBuf::from)
@@ -39,8 +41,9 @@ fn run() -> Result<(), String> {
         [command, rest @ ..] if command == "project" => run_project(&config, rest),
         [command, rest @ ..] if command == "auth" => run_auth(&config, rest),
         [command, rest @ ..] if command == "privacy" => run_privacy(&config, rest),
+        [command, rest @ ..] if command == "memory" => memory::run(&config, rest),
         _ => Err(
-            "Usage: lattice status [--json] | lattice project <register|list|resolve|relink> | lattice auth <init|grant|revoke|audit> | lattice privacy check"
+            "Usage: lattice status [--json] | lattice project <register|list|resolve|relink> | lattice auth <init|grant|revoke|audit> | lattice privacy check | lattice memory <command>"
                 .into(),
         ),
     }

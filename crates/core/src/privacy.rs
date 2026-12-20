@@ -39,9 +39,10 @@ pub fn safe_text(text: &str) -> Result<String, PrivacyError> {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     let pattern = PATTERN.get_or_init(|| Regex::new(concat!(
         r"(?im)-----BEGIN [A-Z ]*PRIVATE KEY-----",
-        r"|\b(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|lattice_)[A-Za-z0-9_-]{12,}",
+        r"|\b(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-)[A-Za-z0-9_-]{12,}",
+        r"|\blattice_[0-9a-f]{64}",
         r"|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
-        r#"|\b(?:password|passwd|api[_-]?key|secret|access[_-]?token|auth[_-]?token|token)\s*[:=]\s*(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|[A-Za-z0-9_./+=-]{12,})"#,
+        r#"|\b(?:password|passwd|api[_-]?key|secret|access[_-]?token|auth[_-]?token|token)["']?\s*[:=]\s*(?:"[^"\r\n]{4,}"|'[^'\r\n]{4,}'|[A-Za-z0-9_./+=-]{12,})"#,
     )).expect("static sensitive-content pattern"));
     if pattern.is_match(text) {
         return Err(PrivacyError::Sensitive);

@@ -90,6 +90,50 @@ fn record(
 }
 
 impl Access {
+    pub(crate) fn memory_global(
+        &self,
+        developer: bool,
+    ) -> Result<(Store, String, i64), AccessError> {
+        let principal = self.authorize("memory_global", developer, true)?;
+        Ok((
+            Store::open(&self.registry.data_root, StoreKind::Global)?,
+            principal.id,
+            (self.clock)(),
+        ))
+    }
+
+    pub(crate) fn memory_project(
+        &self,
+        project: &str,
+        developer: bool,
+    ) -> Result<(Store, String, i64), AccessError> {
+        let principal = self.authorize("memory_project", developer, false)?;
+        let permitted = self.registry.store.write(|tx| {
+            let permitted = (principal.developer || principal.projects.contains(project))
+                && tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM projects WHERE id=?1)",
+                    [project],
+                    |row| row.get::<_, bool>(0),
+                )?;
+            record(
+                tx,
+                Some(&principal.id),
+                "memory_scope",
+                permitted,
+                (self.clock)(),
+            )?;
+            Ok(permitted)
+        })?;
+        if !permitted {
+            return Err(AccessError::Denied);
+        }
+        Ok((
+            Store::open(&self.registry.data_root, StoreKind::Project(project.into()))?,
+            principal.id,
+            (self.clock)(),
+        ))
+    }
+
     pub fn prepare_file(
         &self,
         project: &str,
