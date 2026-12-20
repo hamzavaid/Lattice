@@ -2,7 +2,7 @@
 
 Lattice is a local-first database for software engineering agents. Its goal is to let an agent pick up an investigation where another session left off, check the evidence against the current checkout, and avoid spending tokens rediscovering the same facts.
 
-**Status: pre-implementation.** The repository contains the project guidance and glossary. There is no runnable workspace, installer, or MCP server yet. [Follow the release roadmap](https://github.com/hamzavaid/Lattice/issues/1) or [start with the Rust workspace ticket](https://github.com/hamzavaid/Lattice/issues/11).
+**Status: foundation development.** The headless Rust workspace provides offline status, SQLite project registration, scoped credentials and project-content eligibility checks. Memory, indexing, MCP and desktop workflows remain planned. [Follow the release roadmap](https://github.com/hamzavaid/Lattice/issues/1) or [build and try the CLI](USER_GUIDE.md).
 
 ## How a handoff should work
 

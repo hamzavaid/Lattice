@@ -1,6 +1,6 @@
 # Contributing to Lattice
 
-Lattice is in pre-implementation. Documentation and issue review are possible with Git and a Markdown editor. The [workspace bootstrap](https://github.com/hamzavaid/Lattice/issues/11) will establish the Rust toolchain, Cargo workspace, and platform checks. No minimum Rust version has been selected.
+The headless workspace uses Rust 1.85 (pinned to 1.85.1 in `rust-toolchain.toml`), Cargo and Git. On Windows use the MSVC toolchain and Visual Studio C++ build tools; on Linux and macOS install a C compiler for bundled SQLite. CI exercises Windows Server 2022, Ubuntu 24.04 and macOS 15. The desktop is optional and outside the foundation build.
 
 ## Get oriented
 
@@ -24,7 +24,7 @@ For an existing checkout, start with the status command. Read the [glossary](GLO
 
 ## Verification
 
-### Available today
+### Repository checks
 
 Review new files as well as tracked diffs. Run these checks from the repository root.
 
@@ -37,15 +37,15 @@ git check-ignore -v .planning/example.md .agent-cache/example.json .lattice/exam
 
 The last command should identify an ignore rule for each local path. Check relative links, section anchors, and issue references in edited guides. Review new Markdown directly because unstaged, untracked files do not appear in a regular diff. Inspect the staged file list before committing. Public guides in `docs/` belong in version control.
 
-### Once the Cargo workspace exists
+### Cargo workspace checks
 
-Use the assigned ticket's focused verification command first. These are proposed workspace checks until the manifest and CI establish the exact commands.
+Use the assigned ticket's focused verification command first. From the repository root, run the same checks as the [foundation workflow](.github/workflows/ci.yml).
 
 | Command | Evidence |
 | --- | --- |
 | `cargo fmt --all -- --check` | Rust formatting |
-| `cargo clippy --workspace --all-targets -- -D warnings` | Lint findings across workspace targets |
-| `cargo test --workspace` | Unit and integration behavior |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | Lint findings across workspace targets |
+| `cargo test --workspace --locked` | Unit and integration behavior |
 | `cargo build --workspace --release --locked` | Release compilation with the committed lockfile |
 
 Keep unit tests near the domain rule and integration tests in the owning package's `tests/` directory. Use process-level tests for CLI output, stdio protocol behavior, competing claims, and crash recovery. Run platform, desktop, packaging, and client checks where the change affects them. See [QUALITY.md](QUALITY.md) for release evidence.

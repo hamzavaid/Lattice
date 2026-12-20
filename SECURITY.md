@@ -10,7 +10,7 @@ For a private report, include the affected revision, operating system, expected 
 
 ## Required product boundaries
 
-These are design requirements. No shipped implementation has been verified against them.
+These are product requirements. The foundation implements local stores, scoped project operations and a common content-screening boundary. The full release scenarios remain outstanding.
 
 | Boundary | Required behavior |
 | --- | --- |
@@ -23,8 +23,12 @@ These are design requirements. No shipped implementation has been verified again
 
 ## Limits to communicate
 
+A developer initializes a dedicated local profile before granting any agent access. Lattice generates a high-entropy developer credential and separately generated session credentials, retaining only their SHA-256 digests. A session grant lists approved project IDs and optionally allows global reads. Revocation denies subsequent operations on an existing session. An operation already authorized and in progress may complete. Audit entries record the caller identifier, operation, outcome and time without recording credential values or source content.
+
+Pass credentials to the CLI in `LATTICE_TOKEN` through a trusted process environment. Keep the developer credential outside agent shells, and provide a different scoped credential to each agent. The local store directory uses restricted permissions. An agent with unrestricted same-user filesystem, process or administrator access can bypass application policy; use external OS isolation when that boundary is required. The one-time bootstrap assumes trusted access to the uninitialized profile. Credential recovery is pending the recovery phase.
+
 A connected agent may send retrieved material to its own inference provider. Developers must review each client's settings and project access. An agent with unrestricted operating system access can act outside Lattice's controls.
 
-Secret detection can miss sensitive text. Keep confidential data out of fixtures, screenshots, issue reports, and public documentation. Optional database encryption is deferred beyond the first-release minimum. A Git ignore rule prevents routine staging of untracked files and provides no access control.
+Secret detection uses conservative patterns for private keys, common token formats and likely credential assignments. It can miss sensitive text or block harmless examples. Keep confidential data out of fixtures, screenshots, issue reports, and public documentation. Optional database encryption is deferred beyond the first-release minimum. A Git ignore rule prevents routine staging of untracked files and provides no access control. Developer overrides allow individually requested ignored text or normally excluded dependency/build paths; Git internals, private keys, portable store data, binary content and detected secrets remain excluded.
 
 See [access control #14](https://github.com/hamzavaid/Lattice/issues/14), [sensitive data handling #15](https://github.com/hamzavaid/Lattice/issues/15), and [recovery phase #9](https://github.com/hamzavaid/Lattice/issues/9).

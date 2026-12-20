@@ -4,7 +4,7 @@
 
 Lattice is a local-first Rust and SQLite database for software engineering agents. It will manage project knowledge, retrieve context, index Git working trees, and coordinate sessions. Connected agents decide how to perform authorized work and execute their own commands.
 
-This checkout is at the planning stage. [Issue #11](https://github.com/hamzavaid/Lattice/issues/11) introduces the Rust workspace. Check the actual tree before assuming a path, tool, or command exists. A roadmap item alone does not authorize implementation.
+The headless Rust workspace implements the foundational CLI and core. Check the actual tree and [ticket hierarchy](https://github.com/hamzavaid/Lattice/issues/1) before assuming a path, tool, or command exists. A roadmap item alone does not authorize implementation.
 
 1. Read the user's request and the assigned ticket, including its prerequisites, acceptance checks, test handoff, and rollback instructions. Check for more specific guidance in directories you will touch.
 2. Check `git status --short --branch` and inspect relevant staged, unstaged, and untracked work. Preserve changes made by the user or another agent.

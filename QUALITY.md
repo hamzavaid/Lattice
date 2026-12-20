@@ -1,6 +1,24 @@
 # Quality and release evidence
 
-Lattice prioritizes correct project knowledge, then relevance, then token efficiency. The checks below define the evidence needed for release. No application tests or benchmarks have run in this checkout.
+Lattice prioritizes correct project knowledge, then relevance, then token efficiency. The checks below define the evidence needed for release. The foundation has local contract and runtime evidence; the complete release scenarios and benchmarks remain untested.
+
+## Foundation verification
+
+The phase 1 contract tests were authored before each implementation. A separate verifier ran the tests first against the runnable missing-behavior scaffold, then against the implemented behavior. Rust 1.85.1 and the Windows MSVC toolchain were used locally. The foundation CI workflow runs formatting, Clippy, workspace tests and the release build on Windows Server 2022, Ubuntu 24.04 and macOS 15. See [workflow runs](https://github.com/hamzavaid/Lattice/actions) for the published matrix evidence.
+
+| Ticket | Focused command | Initial failure | Local Windows evidence |
+| --- | --- | --- | --- |
+| [#11](https://github.com/hamzavaid/Lattice/issues/11) | `cargo test --workspace --test phase_1_1` | 2 tests failed at the missing status behavior and invalid-option diagnostic | Clean status, JSON, useful errors, checkout unchanged and no observed listening endpoint |
+| [#12](https://github.com/hamzavaid/Lattice/issues/12) | `cargo test --workspace --test phase_1_2` | 3 tests failed at unimplemented store opening | Real SQLite restart, rollback, busy timeout, unreadable and unsupported-schema preservation, read-only connection and ACL checks |
+| [#13](https://github.com/hamzavaid/Lattice/issues/13) | `cargo test --workspace --test phase_1_3` | 2 tests failed at unimplemented registry opening | Ordinary and multi-root projects, independent clones, linked worktrees, path resolution and confirmed relink across processes |
+| [#14](https://github.com/hamzavaid/Lattice/issues/14) | `cargo test --workspace --test phase_1_4` | 1 test failed at unimplemented authorization initialization | Scoped credentials, denied cross-project and administrative calls, live revocation and secret-free audit |
+| [#15](https://github.com/hamzavaid/Lattice/issues/15) | `cargo test --workspace --test phase_1_5` | 2 tests failed at unimplemented content preparation and sensitive-text checks | Default exclusions, sensitive text, harmless documents, scoped overrides and diagnostics |
+
+Initial formatting/lint and runtime verification found a Windows-only unused binding, a read-operation mutation boundary, Windows ACL reopening behavior and an ignored lexical path alias. These were corrected. A dependency resolution failure for `globset` was a toolchain compatibility gap, resolved by locking a Rust 1.85-compatible dependency before the #15 behavioral test run. No behavioral RED result was inferred from that setup failure.
+
+Final local results on Windows were 10 passing contract tests, no failures, and exits of zero for `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and `cargo build --workspace --release --locked`. Independent CLI smoke checks also passed after the alias correction. The Unix-only test was not run locally.
+
+The local socket observation sampled short-lived Windows processes and found no listeners. The `status` request path has no network calls. Actual disk-full behavior and installer, upgrade and full offline isolation are not locally verified. The Unix-only symlink fixture is exercised by Linux/macOS CI.
 
 ## Acceptance scenarios
 
