@@ -75,6 +75,18 @@ pub(crate) fn prepare_file(
     data_root: &Path,
     allow_override: bool,
 ) -> Result<SafeFile, PrivacyError> {
+    let (relative, file, soft) =
+        eligible_file(root, expected_identity, path, data_root, allow_override)?;
+    read_safe_file(relative, file, soft)
+}
+
+pub(crate) fn eligible_file(
+    root: &Path,
+    expected_identity: &str,
+    path: &Path,
+    data_root: &Path,
+    allow_override: bool,
+) -> Result<(PathBuf, fs::File, bool), PrivacyError> {
     let canonical = fs::canonicalize(path).map_err(|_| PrivacyError::Unavailable)?;
     let relative = canonical
         .strip_prefix(root)
@@ -104,12 +116,20 @@ pub(crate) fn prepare_file(
     }
     let soft = soft_excluded(relative)
         || soft_excluded(lexical)
-        || ignored(root, relative, &directory)?
-        || (lexical != relative && ignored(root, lexical, &directory)?);
+        || ignored(root, relative, &directory, false)?
+        || (lexical != relative && ignored(root, lexical, &directory, false)?);
     if soft && !allow_override {
         return Err(PrivacyError::Excluded);
     }
     let file = scoped_file(&directory, relative)?;
+    Ok((relative.into(), file, soft))
+}
+
+pub(crate) fn read_safe_file(
+    relative: PathBuf,
+    file: fs::File,
+    soft: bool,
+) -> Result<SafeFile, PrivacyError> {
     let mut bytes = Vec::new();
     file.take(MAX_BYTES + 1)
         .read_to_end(&mut bytes)
@@ -123,9 +143,9 @@ pub(crate) fn prepare_file(
     }
     let text = String::from_utf8(bytes).map_err(|_| PrivacyError::UnsupportedContent)?;
     Ok(SafeFile {
-        relative_path: relative.into(),
+        relative_path: relative,
         text: safe_text(&text)?,
-        override_applied: soft && allow_override,
+        override_applied: soft,
     })
 }
 
@@ -136,7 +156,7 @@ fn components(path: &Path) -> impl Iterator<Item = String> + '_ {
     })
 }
 
-fn hard_excluded(path: &Path) -> bool {
+pub(crate) fn hard_excluded(path: &Path) -> bool {
     components(path).any(|name| {
         matches!(
             name.as_str(),
@@ -159,7 +179,7 @@ fn hard_excluded(path: &Path) -> bool {
     })
 }
 
-fn soft_excluded(path: &Path) -> bool {
+pub(crate) fn soft_excluded(path: &Path) -> bool {
     components(path).any(|name| {
         matches!(
             name.as_str(),
@@ -216,7 +236,12 @@ fn scoped_file(root: &Dir, relative: &Path) -> Result<fs::File, PrivacyError> {
     Err(PrivacyError::Unavailable)
 }
 
-fn ignored(root: &Path, relative: &Path, directory: &Dir) -> Result<bool, PrivacyError> {
+pub(crate) fn ignored(
+    root: &Path,
+    relative: &Path,
+    directory: &Dir,
+    is_dir: bool,
+) -> Result<bool, PrivacyError> {
     if root
         .ancestors()
         .any(|ancestor| ancestor.join(".git").exists())
@@ -267,7 +292,7 @@ fn ignored(root: &Path, relative: &Path, directory: &Dir) -> Result<bool, Privac
         }
         let matcher = builder.build().map_err(|_| PrivacyError::Unavailable)?;
         if matcher
-            .matched_path_or_any_parents(root.join(relative), false)
+            .matched_path_or_any_parents(root.join(relative), is_dir)
             .is_ignore()
         {
             return Ok(true);

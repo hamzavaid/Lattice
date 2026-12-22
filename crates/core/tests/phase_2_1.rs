@@ -277,7 +277,7 @@ fn phase_one_stores_upgrade_by_kind_and_preserve_existing_data() {
             StoreKind::Project("fixture-project".into()),
             "project",
             "memories",
-            3,
+            4,
         ),
     ] {
         let path = Store::database_path(&profile, &kind).unwrap();
@@ -315,6 +315,16 @@ fn phase_one_stores_upgrade_by_kind_and_preserve_existing_data() {
                 |row| row.get::<_, bool>(0)
             ))
             .unwrap());
+        assert_eq!(
+            upgraded
+                .read(|db| db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='checkout_indexes')",
+                    [],
+                    |row| row.get::<_, bool>(0)
+                ))
+                .unwrap(),
+            marker == "project"
+        );
         assert!(!upgraded
             .read(|db| db.query_row(
                 "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='credentials')",
@@ -380,7 +390,7 @@ fn concurrent_initializers_publish_one_complete_store() {
         })
         .collect();
     for writer in writers {
-        assert_eq!(writer.join().unwrap(), 3);
+        assert_eq!(writer.join().unwrap(), 4);
     }
     assert_eq!(
         fs::read(abandoned).unwrap(),

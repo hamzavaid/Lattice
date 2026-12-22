@@ -9,7 +9,7 @@ use thiserror::Error;
 
 const GLOBAL_VERSION: i64 = 2;
 const REGISTRY_VERSION: i64 = 3;
-const PROJECT_VERSION: i64 = 3;
+const PROJECT_VERSION: i64 = 4;
 
 #[derive(Debug, Clone)]
 pub enum StoreKind {
@@ -231,6 +231,10 @@ fn migrate(connection: &Connection, kind: &StoreKind, new: bool) -> Result<(), S
                 if current < 3 {
                     transaction
                         .execute_batch(include_str!("../migrations/003_project_sharing.sql"))?;
+                }
+                if current < 4 {
+                    transaction
+                        .execute_batch(include_str!("../migrations/004_project_index.sql"))?;
                 }
             }
             StoreKind::Global if current < 2 => {

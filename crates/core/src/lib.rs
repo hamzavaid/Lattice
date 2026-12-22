@@ -4,6 +4,7 @@ use serde::Serialize;
 use std::path::PathBuf;
 
 pub mod access;
+pub mod index;
 pub mod memory;
 pub mod privacy;
 pub mod project;

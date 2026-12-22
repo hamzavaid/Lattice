@@ -33,4 +33,6 @@ Secret detection uses conservative patterns for private keys, common token forma
 
 Memory writes screen the draft fields before retaining them. Developer approval publishes an immutable reviewed revision in the global store. Revocation removes the shared copy from ordinary reads and retains approval and revocation metadata. Exported copies remain under the recipient's control. Personal records are excluded from default exports and promotion. Import checks the destination grant and treats all imported content and provenance as data claimed by the source. Imported records start Unverified.
 
+The core index checks each registered checkout's identity and session grant, excludes paths and screens text before retaining derived records. Text postings contain term fingerprints and line positions. Code analysis retains names, relationships and source spans. Excerpts are screened again against the current file. Index generations belong to individual checkouts and cancelled replacements preserve the previous generation with incomplete coverage. Git history reads operate on the local repository.
+
 See [access control #14](https://github.com/hamzavaid/Lattice/issues/14), [sensitive data handling #15](https://github.com/hamzavaid/Lattice/issues/15), and [recovery phase #9](https://github.com/hamzavaid/Lattice/issues/9).

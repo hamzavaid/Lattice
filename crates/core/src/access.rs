@@ -90,6 +90,13 @@ fn record(
 }
 
 impl Access {
+    pub(crate) fn index_location(
+        &self,
+        checkout: &Checkout,
+    ) -> Result<(String, PathBuf), AccessError> {
+        let (identity, root) = self.registry.content_location(checkout)?;
+        Ok((identity, root.to_owned()))
+    }
     pub(crate) fn memory_global(
         &self,
         developer: bool,

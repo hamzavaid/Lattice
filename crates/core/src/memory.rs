@@ -16,6 +16,7 @@ mod validation;
 pub use sharing::{
     Guidance, ImportReport, Origin, PortableBundle, PortableRecord, PromotionProposal, SharedMemory,
 };
+pub(crate) use validation::revalidate_index_evidence;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Category {

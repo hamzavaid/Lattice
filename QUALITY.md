@@ -39,6 +39,20 @@ Interface verification covers project and global store migration and scope, JSON
 
 Linux and macOS Phase 2 verification, actual process-kill and disk-full recovery, alternate profile filesystems and the full release acceptance matrix have not been run. Previously grouped Phase 1 registrations require developer review because the old registry cannot identify intentional multi-root groupings. The CLI uses explicit checks, while automatic background revalidation remains planned.
 
+## Phase 3 local verification
+
+The Phase 3 contracts were independently authored before production changes. The unchanged baseline passed the five focused worktree, privacy and memory-evidence regressions. The new index API had no runnable equivalent on that baseline, so behavioral RED was unavailable. A Windows Git fixture was corrected to keep line endings consistent across checkouts. Migration tests now assert project schema v4 while preserving previous data and separation from registry and global stores.
+
+| Ticket | Focused command | Local Windows result |
+| --- | --- | --- |
+| [#20](https://github.com/hamzavaid/Lattice/issues/20) | `cargo test --workspace --locked --test phase_3_1` | 3 passed. Unicode and hidden text, excluded and unavailable content, scope, live excerpts, bounded scans and cancelled generation preservation. |
+| [#21](https://github.com/hamzavaid/Lattice/issues/21) | `cargo test --workspace --locked --test phase_3_2` | 2 passed. Staged rename, unstaged deletion and edits, linked worktrees, detached revisions, bounded history, shallow and non-Git repositories. |
+| [#22](https://github.com/hamzavaid/Lattice/issues/22) | `cargo test --workspace --locked --test phase_3_3` | 1 passed. Rust definitions, scopes, UTF-8 byte spans, direct calls, ambiguous references and malformed-file fallback. |
+| [#23](https://github.com/hamzavaid/Lattice/issues/23) | `cargo test --workspace --locked --test phase_3_4` | 1 passed. TypeScript, JavaScript and Python definitions, imports, scopes, uncertain calls and analyzer failure isolation. |
+| [#24](https://github.com/hamzavaid/Lattice/issues/24) | `cargo test --workspace --locked --test phase_3_5` | 2 passed. Incremental and fresh fingerprints agree across edits, renames, deletions and branch switches. Interrupted work preserves the prior generation, independent worktrees remain isolated, and affected memory becomes stale while conflicts and lifecycle survive. |
+
+Final local gates exited zero for `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` (32 tests), and `cargo build --workspace --release --locked`. The integration tests exercise the actual public Rust core, temporary SQLite stores, Git and filesystem fixtures. The index is available through the core API; full CLI and MCP adaptation, automatic watching, measured performance and process-kill recovery remain release work. See the [Phase 3 issue](https://github.com/hamzavaid/Lattice/issues/4) for hosted matrix evidence.
+
 ## Acceptance scenarios
 
 The [release checklist](https://github.com/hamzavaid/Lattice/issues/10) requires all ten scenarios. Use Lattice's own repository and independent fixtures with known answers. Keep real client evidence separate from simulated protocol checks.

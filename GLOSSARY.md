@@ -29,6 +29,7 @@
 - **Imported knowledge:** Knowledge brought into Lattice from an external record.
 - **Incremental retrieval:** A request for relevant information that is new or has changed since earlier deliveries in the same session.
 - **Index health:** The extent to which indexed information is current, complete, and free of known indexing errors.
+- **Index generation:** A published set of derived file fingerprints, text locations and structural results scoped to one checkout. A cancelled replacement preserves the preceding generation.
 - **Indexed code:** Information derived from a project's source files to help agents locate and understand code.
 - **Inferred relationship:** A connection between code elements suggested by available evidence but not confirmed.
 - **Issue:** A recorded problem affecting a project.

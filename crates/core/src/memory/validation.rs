@@ -1,4 +1,84 @@
 use super::*;
+use std::{collections::BTreeMap, path::PathBuf};
+
+/// Revalidate affected claims within the transaction publishing the checkout index.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn revalidate_index_evidence(
+    tx: &Transaction<'_>,
+    actor: &str,
+    time: i64,
+    branch: Option<&str>,
+    revision: Option<&str>,
+    prior: &BTreeMap<PathBuf, String>,
+    current_files: &BTreeMap<PathBuf, String>,
+    revision_changed: bool,
+) -> rusqlite::Result<()> {
+    let mut last = String::new();
+    loop {
+        // Finish each bounded read before advancing revisions in the same transaction.
+        let records = {
+            let mut query = tx.prepare("SELECT r.snapshot FROM memories m JOIN memory_revisions r ON r.memory_id=m.id AND r.version=m.version WHERE m.id > ?2 AND (json_extract(r.snapshot,'$.branch') IS NULL OR json_extract(r.snapshot,'$.branch')=?1) ORDER BY m.id LIMIT 128")?;
+            let rows = query.query_map(params![branch, last], |row| decode(row.get(0)?))?;
+            rows.collect::<rusqlite::Result<Vec<_>>>()?
+        };
+        if records.is_empty() {
+            break;
+        }
+        last = records.last().expect("nonempty page").id.clone();
+        for mut record in records {
+            let previous_observations = record
+                .assessment
+                .as_ref()
+                .map(|assessment| assessment.observations.as_slice())
+                .unwrap_or_default();
+            let affected = record.draft.evidence.iter().any(|evidence| {
+                let path = Path::new(&evidence.source);
+                let old = prior.get(path);
+                let new = current_files.get(path);
+                let observed = previous_observations
+                    .iter()
+                    .find(|observation| observation.source == evidence.source);
+                (old.is_some() && old != new)
+                    || (old.is_none()
+                        && observed
+                            .is_some_and(|observation| observation.fingerprint.as_ref() != new))
+                    || (revision_changed
+                        && evidence.revision.is_some()
+                        && evidence.revision.as_deref() != revision)
+            });
+            if !affected {
+                continue;
+            }
+            let observations = record
+                .draft
+                .evidence
+                .iter()
+                .map(|evidence| EvidenceObservation {
+                    source: evidence.source.clone(),
+                    fingerprint: current_files.get(Path::new(&evidence.source)).cloned(),
+                    revision_matches: evidence
+                        .revision
+                        .as_ref()
+                        .map(|value| Some(value.as_str()) == revision),
+                })
+                .collect();
+            if record.validation != Validation::Conflicted {
+                record.validation = Validation::Stale;
+                record.developer_confirmation = None;
+            }
+            record.assessment = Some(assessment(
+                ValidationMethod::EvidenceCheck,
+                None,
+                observations,
+                actor,
+                time,
+            ));
+            record.restored_from = None;
+            advance(tx, &mut record, actor.into(), time)?;
+        }
+    }
+    Ok(())
+}
 
 fn reason_text(reason: &str) -> Result<(), MemoryError> {
     if reason.trim().is_empty() || safe_text(reason).is_err() {

@@ -2,7 +2,17 @@
 
 ## Current availability
 
-The CLI supports project registration, scoped credentials, screened content, durable memory, revision history, evidence assessment and explicit sharing. Indexing, contextual search, sessions with MCP clients, installers and the desktop remain under development.
+The CLI supports project registration, scoped credentials, screened content, durable memory, revision history, evidence assessment and explicit sharing. The Rust core exposes checkout indexing and manual synchronization. Contextual search, CLI indexing commands, sessions with MCP clients, installers and the desktop remain under development.
+
+## Index current source through the Rust core
+
+With an authenticated `lattice_core::access::Access`, use the project ID and the absolute registered checkout root. `rebuild_index` builds a new derived generation and `sync_index` reuses unchanged eligible files using filesystem metadata. Both accept `IndexLimits` and a progress callback that returns `false` to cancel. The defaults bound the scan to 4,096 files, 1 MiB per file and 16 MiB total indexed source. Additional bounds apply to the generated index and individual analyzers.
+
+`index_manifest` reports fingerprints, skipped paths, generation, coverage and last successful synchronization. A cancelled or incomplete replacement keeps the existing generation and reports incomplete coverage. `search_index` finds case-sensitive words and phrases by relative path and one-based line number. Its report includes coverage and whether the result limit was reached. `index_excerpt` reads a line from the current screened file and reports its Git change status where available. Search and symbol reads return partial coverage for an initially incomplete index, or a stale-index error when detected changes require synchronization. Filesystem metadata can miss an edit that deliberately preserves metadata. A rebuild refreshes all eligible content.
+
+`index_symbols` returns definitions, import and reference relationships, and UTF-8 byte spans for Rust, JavaScript, TypeScript and Python. Dynamic or ambiguous relationships are inferred. Malformed files retain text search coverage. `git_status` reports the live branch or detached revision and local changes. `git_history` returns bounded available commit IDs for a relative path or a revision, and indicates shallow or unavailable history. Git operations are local and read-only.
+
+A successful synchronization checks affected memory evidence and may mark claims Stale while keeping their revisions, lifecycle and conflict links. Each linked worktree has its own generation. Synchronization is manual in this core API. Consumers can call it after detecting changes.
 
 ## Build and check status
 
