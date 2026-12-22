@@ -84,6 +84,16 @@ fn run_status(config: &Config, arguments: &[String]) -> Result<(), String> {
         );
     } else {
         println!("Projects: {}\nListening: no", result.project_count);
+        if let Some(metrics) = result.retrieval {
+            println!(
+                "Retrieval responses: {}\nRetrieval bytes: {}\nSkipped repeats: {}",
+                metrics.responses, metrics.response_bytes, metrics.skipped_repeats
+            );
+            match metrics.estimated_tokens_avoided {
+                Some(value) => println!("Estimated tokens avoided (UTF-8 bytes): {value}"),
+                None => println!("Estimated tokens avoided: unavailable"),
+            }
+        }
     }
     Ok(())
 }

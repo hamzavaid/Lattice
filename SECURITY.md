@@ -35,4 +35,6 @@ Memory writes screen the draft fields before retaining them. Developer approval 
 
 The core index checks each registered checkout's identity and session grant, excludes paths and screens text before retaining derived records. Text postings contain term fingerprints and line positions. Code analysis retains names, relationships and source spans. Excerpts are screened again against the current file. Index generations belong to individual checkouts and cancelled replacements preserve the previous generation with incomplete coverage. Git history reads operate on the local repository.
 
+Context retrieval checks the requested checkout and current credential. Version-specific references require a fresh scoped lookup for expansion. Delivery state retains hashed scopes and references per credential. Retrieval metrics retain local aggregates and do not retain raw queries or source excerpts.
+
 See [access control #14](https://github.com/hamzavaid/Lattice/issues/14), [sensitive data handling #15](https://github.com/hamzavaid/Lattice/issues/15), and [recovery phase #9](https://github.com/hamzavaid/Lattice/issues/9).

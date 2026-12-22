@@ -53,6 +53,21 @@ The Phase 3 contracts were independently authored before production changes. The
 
 Final local gates exited zero for `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` (32 tests), and `cargo build --workspace --release --locked`. The integration tests exercise the actual public Rust core, temporary SQLite stores, Git and filesystem fixtures. The index is available through the core API; full CLI and MCP adaptation, automatic watching, measured performance and process-kill recovery remain release work. See the [Phase 3 issue](https://github.com/hamzavaid/Lattice/issues/4) for hosted matrix evidence.
 
+## Phase 4 local verification
+
+Independent contract tests were authored before the retrieval implementation. The unchanged baseline passed five focused authorization, sharing and synchronization regressions. The new retrieval API had no runnable equivalent, so the new contracts could not establish behavioral RED on the baseline.
+
+| Ticket | Focused test target | Local Windows result |
+| --- | --- | --- |
+| [#25](https://github.com/hamzavaid/Lattice/issues/25) | `phase_4_1` | 1 passed. Stable order, project and branch eligibility, guidance precedence, history, uncertainty warnings and stale coverage. |
+| [#26](https://github.com/hamzavaid/Lattice/issues/26) | `phase_4_2` | 1 passed. Default and overridden JSON byte estimates, Unicode, compact reference expansion, tiny budgets, changed revisions and scope denial. |
+| [#27](https://github.com/hamzavaid/Lattice/issues/27) | `phase_4_3` | 2 passed. Five repeated requests, independent credentials, reopen, revision/archive and branch invalidations, full refresh, revocation and delivery of previously omitted items. |
+| [#28](https://github.com/hamzavaid/Lattice/issues/28) | `phase_4_4` | 1 passed. Deduplicated eligible full file baseline, negative savings, repeat accounting, unavailable baseline and per-credential aggregates. |
+
+The final local gates exited zero for `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` (37 tests), and `cargo build --workspace --release --locked`. A release CLI smoke test upgraded a disposable registry from schema 3 to 4, preserved its existing project, credential and metadata, and checked anonymous and authenticated status. A synthetic aggregate exercised the negative savings display. The first smoke fixture lacked a registered root and failed the project count assertion; the corrected complete fixture passed.
+
+The estimates use compact JSON UTF-8 bytes and local matching-file baselines. Actual model token counts, controlled benchmark savings, desktop rendering and transport-level acknowledgement are pending. See [Phase 4](https://github.com/hamzavaid/Lattice/issues/5) for hosted matrix evidence.
+
 ## Acceptance scenarios
 
 The [release checklist](https://github.com/hamzavaid/Lattice/issues/10) requires all ten scenarios. Use Lattice's own repository and independent fixtures with known answers. Keep real client evidence separate from simulated protocol checks.

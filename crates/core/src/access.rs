@@ -33,6 +33,7 @@ pub struct Access {
     registry: Registry,
     digest: String,
     clock: fn() -> i64,
+    pub(crate) retrieval_budget: usize,
 }
 #[derive(Serialize)]
 pub struct Grant {
@@ -90,6 +91,10 @@ fn record(
 }
 
 impl Access {
+    pub(crate) fn retrieval_store(&self) -> Result<(&Store, String), AccessError> {
+        let principal = self.authorize("retrieval", false, false)?;
+        Ok((&self.registry.store, principal.id))
+    }
     pub(crate) fn index_location(
         &self,
         checkout: &Checkout,
@@ -226,6 +231,7 @@ impl Access {
             registry: Registry::open(root)?,
             digest: digest(token),
             clock,
+            retrieval_budget: 4000,
         };
         access.authorize("authenticate", false, false)?;
         Ok(access)
@@ -346,6 +352,7 @@ impl Access {
         Ok(Status {
             project_count: self.list()?.len() as u64,
             listening: false,
+            retrieval: self.retrieval_metrics().ok(),
         })
     }
 

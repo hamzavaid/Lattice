@@ -2,7 +2,7 @@
 
 ## Current availability
 
-The CLI supports project registration, scoped credentials, screened content, durable memory, revision history, evidence assessment and explicit sharing. The Rust core exposes checkout indexing and manual synchronization. Contextual search, CLI indexing commands, sessions with MCP clients, installers and the desktop remain under development.
+The CLI supports project registration, scoped credentials, screened content, durable memory, revision history, evidence assessment and explicit sharing. The Rust core exposes checkout indexing, manual synchronization, scoped search, budgeted context and incremental delivery. CLI retrieval and indexing commands, sessions with MCP clients, installers and the desktop remain under development.
 
 ## Index current source through the Rust core
 
@@ -13,6 +13,36 @@ With an authenticated `lattice_core::access::Access`, use the project ID and the
 `index_symbols` returns definitions, import and reference relationships, and UTF-8 byte spans for Rust, JavaScript, TypeScript and Python. Dynamic or ambiguous relationships are inferred. Malformed files retain text search coverage. `git_status` reports the live branch or detached revision and local changes. `git_history` returns bounded available commit IDs for a relative path or a revision, and indicates shallow or unavailable history. Git operations are local and read-only.
 
 A successful synchronization checks affected memory evidence and may mark claims Stale while keeping their revisions, lifecycle and conflict links. Each linked worktree has its own generation. Synchronization is manual in this core API. Consumers can call it after detecting changes.
+
+## Retrieve context through the Rust core
+
+After registering and synchronizing the checkout, use an authenticated access object and the registered checkout root.
+
+```rust
+use lattice_core::retrieval::{ContextRequest, DeliveryMode, SearchRequest};
+
+let search = SearchRequest {
+    project: project_id,
+    root: checkout_root,
+    query: "transaction boundary".into(),
+    explain: true,
+    ..Default::default()
+};
+let request = ContextRequest {
+    search: search.clone(),
+    mode: DeliveryMode::Incremental,
+    ..Default::default()
+};
+let context = access.retrieve_context(&request)?;
+```
+
+`search_context` returns deterministic references ranked by matching terms and guidance priority. Project knowledge and the live checkout determine eligibility. Set `include_history` to include archived or superseded records, `include_global` to request approved shared records with a global grant, or use optional category and tag filters on memory. A developer credential can supply a request-specific instruction. Unverified, conflicted, stale or historical memory and inferred code relationships appear in warnings. Incomplete index coverage and empty matches have explicit notices.
+
+`retrieve_context` uses a default budget of 4,000 estimated tokens. Set `budget` for one request or call `with_retrieval_budget` on the access object to change its default. The estimate counts each UTF-8 byte of the complete compact JSON response, including metadata, references, warnings and the estimate itself. The response marks compact summaries and reports omitted items and warnings. Use `expand_context(&search, reference, larger_budget)` for the current full memory or file content. Expansion checks access, branch and content version again. A budget too small for required metadata or a requested expansion returns an explicit error.
+
+Incremental delivery tracks successfully assembled references by credential, checkout and request scope. Repeated requests skip unchanged items and invalidate references that became ineligible or changed revision. Use `DeliveryMode::Full` to refresh. A failed budget request does not advance delivery markers; omitted items can be received on a subsequent request. Revoked credentials cannot retrieve context. Consumers must treat denied or stale responses as a reason to stop relying on prior context.
+
+Authenticated `lattice status --json` includes local retrieval metrics for the current credential. The human-readable status shows response bytes, repeat skips and estimated tokens avoided. Savings compare eligible matching full files counted once per response against the complete estimated response size. Negative savings are possible and absent file baselines are unavailable. These measurements require no network service, and store no raw requests or excerpts. Model-specific counts and controlled benchmark results remain future work.
 
 ## Build and check status
 
@@ -136,7 +166,7 @@ Exports are versioned JSON containing only the selected records and their proven
 
 ## Store upgrades and recovery
 
-Project stores upgrade to schema 3 and the global store to schema 2 when opened. Registry schema 3 is unchanged. Upgrade transactions preserve existing data. New stores are initialized in a private temporary database and published with an exclusive filesystem hard link. The profile filesystem must support hard links and restrictive permissions. After an interrupted initializer, retry opening the profile. Preserve any `.initializing-*.db` files for inspection. Existing unreadable or version-zero stores require recovery from a verified backup or explicit developer review before replacement.
+Project and registry stores upgrade to schema 4 and the global store to schema 2 when opened. Registry schema 4 adds derived delivery markers and local aggregates. Upgrade transactions preserve existing data. New stores are initialized in a private temporary database and published with an exclusive filesystem hard link. The profile filesystem must support hard links and restrictive permissions. After an interrupted initializer, retry opening the profile. Preserve any `.initializing-*.db` files for inspection. Existing unreadable or version-zero stores require recovery from a verified backup or explicit developer review before replacement.
 
 Separate registrations of sibling directories in a checkout now retain distinct identities. Genuine registered checkout roots and linked worktrees still share a project. If an older profile grouped sibling directories under one project, review that project's roots and revoke affected credentials before granting fresh access. A previous registration alone cannot establish whether the grouping was intentional.
 
