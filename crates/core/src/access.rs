@@ -15,12 +15,17 @@ use std::{
 use thiserror::Error;
 use uuid::Uuid;
 
+mod session;
+pub use session::{AgentIdentity, IndexHealth, SessionBriefing, SessionError, SessionPeer};
+
 #[derive(Debug, Error)]
 pub enum AccessError {
     #[error("Access denied")]
     Denied,
     #[error("Developer authorization is already initialized")]
     AlreadyInitialized,
+    #[error("Invalid agent identity or session expiry")]
+    InvalidSession,
     #[error(transparent)]
     Project(#[from] ProjectError),
     #[error(transparent)]
@@ -91,6 +96,9 @@ fn record(
 }
 
 impl Access {
+    pub(crate) fn current_time(&self) -> i64 {
+        (self.clock)()
+    }
     pub(crate) fn retrieval_store(&self) -> Result<(&Store, String), AccessError> {
         let principal = self.authorize("retrieval", false, false)?;
         Ok((&self.registry.store, principal.id))
@@ -246,8 +254,9 @@ impl Access {
         let principal = self.registry.store.write(|tx| {
             let row = tx
                 .query_row(
-                    "SELECT id,role,global_read FROM credentials WHERE digest=?1 AND revoked=0",
-                    [&self.digest],
+                    "SELECT id,role,global_read FROM credentials WHERE digest=?1 AND revoked=0
+                     AND (expires_at IS NULL OR expires_at>?2)",
+                    params![self.digest, self.current_time()],
                     |row| {
                         Ok((
                             row.get::<_, String>(0)?,
@@ -287,12 +296,32 @@ impl Access {
     }
 
     pub fn grant(&self, projects: &[String], global: bool) -> Result<Grant, AccessError> {
+        self.issue_grant(projects, global, None, None)
+    }
+
+    fn issue_grant(
+        &self,
+        projects: &[String],
+        global: bool,
+        agent_id: Option<&str>,
+        expires_at: Option<i64>,
+    ) -> Result<Grant, AccessError> {
         let principal = self.authorize("grant", true, false)?;
         let grant = Grant {
             session_id: Uuid::new_v4().to_string(),
             token: token(),
         };
         let valid = self.registry.store.write(|tx| {
+            let time = self.current_time();
+            if expires_at.is_some_and(|expiry| expiry <= time) {
+                return Ok(false);
+            }
+            if let Some(agent_id) = agent_id {
+                let exists: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM agents WHERE id=?1)", [agent_id], |row| row.get(0))?;
+                if !exists {
+                    return Ok(false);
+                }
+            }
             for project in projects {
                 let exists: bool = tx.query_row(
                     "SELECT EXISTS(SELECT 1 FROM projects WHERE id=?1)",
@@ -320,9 +349,13 @@ impl Access {
                 )?;
                 return Ok(false);
             }
+            let identity = agent_id.unwrap_or(&grant.session_id);
+            if agent_id.is_none() {
+                tx.execute("INSERT INTO agents(id,display_name,created_at) VALUES(?1,'Legacy agent',?2)", params![identity, time])?;
+            }
             tx.execute(
-                "INSERT INTO credentials(id,digest,role,global_read) VALUES(?1,?2,'agent',?3)",
-                params![grant.session_id, digest(&grant.token), global],
+                "INSERT INTO credentials(id,digest,role,global_read,agent_id,expires_at) VALUES(?1,?2,'agent',?3,?4,?5)",
+                params![grant.session_id, digest(&grant.token), global, identity, expires_at],
             )?;
             for project in projects {
                 tx.execute(

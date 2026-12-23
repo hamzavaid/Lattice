@@ -8,7 +8,7 @@ use std::{
 use thiserror::Error;
 
 const GLOBAL_VERSION: i64 = 2;
-const REGISTRY_VERSION: i64 = 4;
+const REGISTRY_VERSION: i64 = 5;
 const PROJECT_VERSION: i64 = 4;
 
 #[derive(Debug, Clone)]
@@ -224,6 +224,9 @@ fn migrate(connection: &Connection, kind: &StoreKind, new: bool) -> Result<(), S
                 }
                 if current < 4 {
                     transaction.execute_batch(include_str!("../migrations/004_retrieval.sql"))?;
+                }
+                if current < 5 {
+                    transaction.execute_batch(include_str!("../migrations/005_sessions.sql"))?;
                 }
             }
             StoreKind::Project(_) => {

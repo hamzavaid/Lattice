@@ -68,6 +68,12 @@ The final local gates exited zero for `cargo fmt --all -- --check`, `cargo clipp
 
 The estimates use compact JSON UTF-8 bytes and local matching-file baselines. Actual model token counts, controlled benchmark savings, desktop rendering and transport-level acknowledgement are pending. See [Phase 4](https://github.com/hamzavaid/Lattice/issues/5) for hosted matrix evidence.
 
+## Phase 5.1 local verification
+
+The independent [#29](https://github.com/hamzavaid/Lattice/issues/29) contract `cargo test --workspace --locked --test phase_5_1` passed both tests. Against the unchanged baseline it failed compilation because the named-session and briefing interfaces did not exist. This was an API-availability failure. The existing `phase_1_4` authorization baseline passed.
+
+Formatting, Clippy, the locked workspace test suite (39 tests) and the locked release build passed on Windows. The release CLI verified distinct grants, scoped peer visibility, denial of past expiry and revoked credentials, and unchanged checkout contents. An older release binary created a schema 4 fixture that the new release upgraded to schema 5 while retaining its existing credential and project. All migration and lifecycle assertions passed; the first harness exited with a Windows file-in-use error during temporary-directory cleanup. The fixture was cleaned after the process exited, and a fresh lifecycle smoke test completed with exit zero. Peer presence records last observations and expiry; expiry or revocation prevents further requests. Phase 5 task ownership and recovery checks remain outstanding.
+
 ## Acceptance scenarios
 
 The [release checklist](https://github.com/hamzavaid/Lattice/issues/10) requires all ten scenarios. Use Lattice's own repository and independent fixtures with known answers. Keep real client evidence separate from simulated protocol checks.

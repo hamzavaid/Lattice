@@ -83,6 +83,22 @@ lattice auth revoke SESSION_ID
 lattice auth audit
 ```
 
+For multiple connections under one persistent agent identity, create the identity in the developer shell, then issue a separate expiring credential for each connection. The expiry is an absolute Unix timestamp in seconds.
+
+```sh
+lattice auth create-agent "Coding agent"
+lattice auth grant-session AGENT_ID EXPIRY_UNIX_SECONDS PROJECT_ID
+lattice auth grant-session AGENT_ID EXPIRY_UNIX_SECONDS PROJECT_ID OTHER_PROJECT_ID --global
+```
+
+In each agent shell, use its own returned token and request a scoped startup briefing.
+
+```sh
+lattice auth briefing PROJECT_ID /path/to/project
+```
+
+The JSON briefing includes the session and agent IDs, current checkout and branch, active constraint records with validation status, index health, and other authorized sessions last observed in the project. Peer entries include their observation timestamp and expiry. This is last-observed presence. Store errors indicate that coordination is unavailable. Reconnecting with a newly issued credential starts independent delivery history. Existing `auth grant` credentials remain usable until revoked, including credentials migrated from older profiles.
+
 Anonymous status reports zero visible projects. With a valid credential it counts visible projects. A Git linked worktree registered separately shares the project ID and receives a distinct checkout ID. Independent clones remain distinct. Project lists include the branch at registration, and resolve reports the live branch. If a registered directory moves, resolve can suggest a match. Confirm the new root explicitly to persist the existing checkout identity.
 
 ```sh

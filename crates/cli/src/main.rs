@@ -174,12 +174,25 @@ fn run_auth(config: &Config, args: &[String]) -> Result<(), String> {
             let grant = access(config)?.grant(&projects, global).map_err(|e| e.to_string())?;
             print_json(&grant)
         }
+        [command, display_name] if command == "create-agent" => {
+            print_json(&access(config)?.create_agent(display_name).map_err(|e| e.to_string())?)
+        }
+        [command, agent, expires_at, rest @ ..] if command == "grant-session" => {
+            let expiry = expires_at.parse::<i64>().map_err(|_| "Expiry must be Unix seconds")?;
+            let global = rest.iter().any(|arg| arg == "--global");
+            let projects = rest.iter().filter(|arg| *arg != "--global").cloned().collect::<Vec<_>>();
+            let grant = access(config)?.grant_session(agent, &projects, global, expiry).map_err(|e| e.to_string())?;
+            print_json(&grant)
+        }
+        [command, project, checkout] if command == "briefing" => {
+            print_json(&access(config)?.session_briefing(project, &PathBuf::from(checkout)).map_err(|e| e.to_string())?)
+        }
         [command, session] if command == "revoke" => {
             access(config)?.revoke(session).map_err(|e| e.to_string())?;
             print_json(&serde_json::json!({"revoked": true}))
         }
         [command] if command == "audit" => print_json(&access(config)?.audit().map_err(|e| e.to_string())?),
-        _ => Err("Usage: lattice auth init | grant <project-id>... [--global] | revoke <session-id> | audit".into()),
+        _ => Err("Usage: lattice auth init | grant <project-id>... [--global] | create-agent <name> | grant-session <agent-id> <expiry-unix-seconds> <project-id>... [--global] | briefing <project-id> <checkout> | revoke <session-id> | audit".into()),
     }
 }
 

@@ -139,8 +139,8 @@ impl Access {
         let (store, principal) = self.retrieval_store()?;
         let (assembled, skipped) = store.write(|tx| {
             let active: bool = tx.query_row(
-                "SELECT EXISTS(SELECT 1 FROM credentials WHERE id=?1 AND revoked=0)",
-                [&principal], |row| row.get(0),
+                "SELECT EXISTS(SELECT 1 FROM credentials WHERE id=?1 AND revoked=0 AND (expires_at IS NULL OR expires_at>?2))",
+                params![principal, self.current_time()], |row| row.get(0),
             )?;
             if !active {
                 return Ok(Err(AccessError::Denied.into()));
